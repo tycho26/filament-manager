@@ -1,10 +1,11 @@
 'use client'
 import { Dispatch, SetStateAction, use } from "react";
-import { Button, ColorPicker, Form, Input, InputNumber, Modal, Select, Switch } from "antd";
+import { Button, ColorPicker, Form, FormInstance, Input, InputNumber, Modal, Select, Switch } from "antd";
 import { createFilament } from "@/actions/filament";
 import { Brand, Material, Spool} from "../../generated/prisma/client";
 import { SelectOptions } from "@/utils/types";
 import { AggregationColor } from "antd/es/color-picker/color";
+import { useForm } from "antd/es/form/Form";
 
 export type CreateFilamentFormType = {
   brand:string,
@@ -18,6 +19,8 @@ export type CreateFilamentFormType = {
 
 export default function CreateFilamentForm({brands, materials, spools, modalState, modalSetter}:
   {brands:Promise<Brand[]>,materials:Promise<Material[]>, spools:Promise<Spool[]>, modalState:boolean, modalSetter:Dispatch<SetStateAction<boolean>>}) {
+
+  const [formStore]:[formStore:FormInstance<CreateFilamentFormType>] = useForm();
 
   const allBrands = use(brands);
   const brandSelectOptions:SelectOptions[] =  allBrands.map((brand) =>  ({
@@ -51,13 +54,19 @@ export default function CreateFilamentForm({brands, materials, spools, modalStat
       data = form;
     }
     await createFilament(data);
+    formStore.resetFields();
+    modalSetter(false)
+  }
+
+  async function onClose(){
+    formStore.resetFields();
     modalSetter(false)
   }
   
   return (
     <>
-      <Modal title="Create new filament" open={modalState} onCancel={() => modalSetter(false)} footer={null}>
-        <Form layout="vertical" onFinish={onSubmit}>
+      <Modal title="Create new filament" open={modalState} onCancel={onClose} footer={null}>
+        <Form form={formStore} layout="vertical" onFinish={onSubmit}>
           <Form.Item name="brand" label="Brand">
             <Select style={{width:200}} options={brandSelectOptions} />
           </Form.Item>

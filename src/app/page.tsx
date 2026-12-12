@@ -1,4 +1,4 @@
-export const dynamic = 'force-dynamic';
+// export const dynamic = 'force-dynamic';
 
 import { getAllFilaments } from "@/actions/filament";
 import { getAllBrands } from "@/actions/brand";
@@ -21,7 +21,7 @@ export default async function Home() {
   
   return (
     <div className="flex flex-col flex-1 p-20 items-left bg-zinc-50 font-sans dark:bg-light">
-      <Suspense fallback={<Card loading/>}>
+      <Suspense fallback={<Card>loading</Card>}>
         <FilamentCardGrid filaments={filaments} brands={brands} spools={spools} materials={materials}/>
       </Suspense>
       <ModalGroup brands={brands} spools={spools} materials={materials} />

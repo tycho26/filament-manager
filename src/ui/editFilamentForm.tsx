@@ -76,12 +76,18 @@ export default function EditFilamentForm({brands, materials, spools, modalState,
       data = form;
     }
     await editFilament(filamentID, data);
+    formStore.resetFields();
+    modalSetter(false)
+  }
+
+  async function onClose(){
+    formStore.resetFields();
     modalSetter(false)
   }
   
   return (
     <>
-      <Modal title="Edit filament" open={modalState} onCancel={() => modalSetter(false)} footer={null}>
+      <Modal title="Edit filament" open={modalState} onCancel={onClose} footer={null}>
         <Form form={formStore} layout="vertical" onFinish={onSubmit}>
           <Form.Item name="brand" label="Brand">
             <Select style={{width:200}} options={brandSelectOptions} />

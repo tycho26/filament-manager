@@ -6,11 +6,15 @@ import { CreateFilamentFormType } from "@/ui/createFilamentForm";
 import { AggregationColor } from "antd/es/color-picker/color";
 import { EditFilamentFormType } from "@/ui/editFilamentForm";
 import { calculateTrueWeight } from "@/utils/filament";
+import { cacheLife, cacheTag, updateTag } from "next/cache";
 
 const conn: DBConnector = new DBConnector();
 const prisma: PrismaClient = conn.connector;
 
 export async function getAllFilaments(){
+    'use cache'
+    cacheTag('filaments')
+    cacheLife('days')
     return prisma.filament.findMany({
         include: {
             brand: true,
@@ -21,6 +25,9 @@ export async function getAllFilaments(){
 }
 
 export async function getFilament(id:string){
+    'use cache'
+    cacheTag('filaments')
+    cacheLife('hours')
     return prisma.filament.findFirst({
         where:{id:id},
         include: {
@@ -74,6 +81,7 @@ export async function createFilament(data:CreateFilamentFormType){
             refill: data.refill ? true : false
         }
     });
+    updateTag('filaments')
 }
 
 export async function setFilamentSpool(filamentID:string, spoolID:string){
@@ -87,6 +95,7 @@ export async function setFilamentSpool(filamentID:string, spoolID:string){
             }
         }
     })
+    updateTag('filaments')
 }
 
 export async function setFilamentWeight(id:string, weight:number){
@@ -96,12 +105,14 @@ export async function setFilamentWeight(id:string, weight:number){
             currentWeight:weight
         }
     })
+    updateTag('filaments')
 }
 
 export async function deleteFilament(id:string){
     await prisma.filament.delete({
         where:{id:id}
     })
+    updateTag('filaments')
 }
 
 export async function editFilament(id:string, data:EditFilamentFormType){
@@ -144,5 +155,7 @@ export async function editFilament(id:string, data:EditFilamentFormType){
             currentWeight:data.currentWeight,
             refill: data.refill ? true : false
         }
+        
     });
+    updateTag('filaments')
 }
