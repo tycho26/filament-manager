@@ -3,7 +3,7 @@ import { Dispatch, SetStateAction, use, useEffect, useState } from "react";
 import { Button, ColorPicker, Form, FormInstance, Input, InputNumber, Modal, Select, Switch } from "antd";
 import { createFilament, editFilament, getFilament } from "@/actions/filament";
 import { Brand, Filament, Material, Spool} from "../../generated/prisma/client";
-import { SelectOptions } from "@/utils/types";
+import { filamentsResolved, SelectOptions } from "@/utils/types";
 import { AggregationColor } from "antd/es/color-picker/color";
 import { useForm } from "antd/es/form/Form";
 
@@ -19,30 +19,40 @@ export type EditFilamentFormType = {
 }
 
 
-export default function EditFilamentForm({brands, materials, spools, modalState, modalSetter, filamentID}:
-  {brands:Promise<Brand[]>,materials:Promise<Material[]>, spools:Promise<Spool[]>, modalState:boolean, modalSetter:Dispatch<SetStateAction<boolean>>, filamentID:string}) {
+export default function EditFilamentForm({brands, materials, filaments, spools, modalState, modalSetter, filamentID}:
+  {brands:Promise<Brand[]>,materials:Promise<Material[]>, filaments:filamentsResolved[], spools:Promise<Spool[]>, modalState:boolean, modalSetter:Dispatch<SetStateAction<boolean>>, filamentID:string}) {
     
-    const [formStore]:[formStore:FormInstance<EditFilamentFormType>] = useForm();
-
-    useEffect(() => {
-      async function fetchFilament(id:string){
-        const filament = await getFilament(id);
-        if (filament){
-          const filamentResolved:EditFilamentFormType = {
-            id:filament.id,
-            brand:filament.brandId,
-            material: filament.materialId,
-            spool: filament.spoolId,
-            color: filament.color,
-            startWeight: filament.startWeight,
-            currentWeight: filament.currentWeight,
-            refill: filament.refill
-          }
-          formStore.setFieldsValue(filamentResolved);
-        }
+  const [formStore]:[formStore:FormInstance<EditFilamentFormType>] = useForm();
+  const filamentData: filamentsResolved | undefined = filaments.find(f => f.id === filamentID)
+    if (!filamentData && filamentID){
+      throw new Error("Filament does not exist.")
+    }
+    else if (!filamentData && !filamentID){
+      const filamentResolved:EditFilamentFormType = {
+        id:"",
+        brand:"",
+        material:"",
+        color: "",
+        spool:"",
+        startWeight:0,
+        currentWeight:0,
+        refill:false
       }
-      fetchFilament(filamentID);
-  },[])
+      formStore.setFieldsValue(filamentResolved);
+    }
+    else{
+      const filamentResolved:EditFilamentFormType = {
+        id:filamentData.id,
+        brand:filamentData.brandId,
+        material: filamentData.materialId,
+        spool: filamentData.spoolId,
+        color: filamentData.color,
+        startWeight: filamentData.startWeight,
+        currentWeight: filamentData.currentWeight,
+        refill: filamentData.refill
+      }
+      formStore.setFieldsValue(filamentResolved);
+    }
 
   const allBrands = use(brands);
   const brandSelectOptions:SelectOptions[] =  allBrands.map((brand) =>  ({

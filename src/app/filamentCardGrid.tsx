@@ -31,7 +31,7 @@ export default function FilamentCardGrid({filaments, brands, spools, materials}:
     // State for quickEditModal
     const [filamentQuickEdit, setFilamentQuickEdit] = useState(false)
 
-    const filamentsResolved = use(filaments);
+    const filamentsResolved: filamentsResolved[] = use(filaments);
     const filamentDOM = filamentsResolved.map(filament => <FilamantCardCol selectFilamentIDSetter={setSelectedFilamentID} quickEditSetter={setFilamentQuickEdit} editModalSetter={setFilamentEditForm} deleteModalSetter={setFilamentDeletePrompt} key={filament.id}  filament={filament}/>)
 
 
@@ -42,9 +42,9 @@ export default function FilamentCardGrid({filaments, brands, spools, materials}:
             <Row gutter={24}>
                 {filamentDOM}
             </Row>
-            <EditFilamentForm key={selectedFilamentID} filamentID={selectedFilamentID} brands={brands} spools={spools} materials={materials} modalState={filamentEditForm} modalSetter={setFilamentEditForm} />
+            <EditFilamentForm key={selectedFilamentID} filamentID={selectedFilamentID} filaments={filamentsResolved} brands={brands} spools={spools} materials={materials} modalState={filamentEditForm} modalSetter={setFilamentEditForm} />
             <DeletePrompt key={selectedFilamentID+"1"} filamentID={selectedFilamentID} modalState={filamentDeletePrompt} modalSetter={setFilamentDeletePrompt}/>
-            <FilamentQuickEdit key={selectedFilamentID+"2"} filamentID={selectedFilamentID} modalState={filamentQuickEdit} spools={spools} modalSetter={setFilamentQuickEdit}/>
+            <FilamentQuickEdit key={selectedFilamentID+"2"} filamentID={selectedFilamentID} filaments={filamentsResolved} modalState={filamentQuickEdit} spools={spools} modalSetter={setFilamentQuickEdit}/>
         </>
     )
 }

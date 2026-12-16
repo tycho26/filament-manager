@@ -15,35 +15,16 @@ type FilamentQuickEditFormType = {
     weight: number
 }
 
-export default function FilamentQuickEdit({ modalState, modalSetter, spools, filamentID }: { modalState: boolean, modalSetter: Dispatch<SetStateAction<boolean>>, spools: Promise<Spool[]>, filamentID: string }) {
-
-    const [filamentData, setFilamentData] = useState<filamentsResolved>();
-    const [weightMode, setWeightMode] = useState<WeightModeType>("Absolute");
+export default function FilamentQuickEdit({ modalState, modalSetter, filaments, spools, filamentID }: { modalState: boolean, modalSetter: Dispatch<SetStateAction<boolean>>, filaments: filamentsResolved[], spools: Promise<Spool[]>, filamentID: string }) {
 
     const [formStore]:[formStore:FormInstance<FilamentQuickEditFormType>] = useForm();
+    const filamentData: filamentsResolved | undefined = filaments.find(f => f.id === filamentID)
+    if (!filamentData && filamentID){
+        throw new Error("Filament does not exist.")
+    }
+    formStore.setFieldValue("spool", filamentData?.spoolId)
+    const [weightMode, setWeightMode] = useState<WeightModeType>("Absolute");
 
-    useEffect(() => {
-        async function fetchFilament(id: string) {
-            const filament = await getFilament(id);
-            if (filament) {
-                const filamentResolved: filamentsResolved = {
-                    id: filament.id,
-                    brand: filament.brand,
-                    brandId: filament.brandId,
-                    materialId: filament.materialId,
-                    spoolId: filament.spoolId,
-                    material: filament.material,
-                    spool: filament.spool,
-                    color: filament.color,
-                    startWeight: filament.startWeight,
-                    currentWeight: filament.currentWeight,
-                    refill: filament.refill
-                }
-                setFilamentData(filamentResolved);
-            }
-        }
-        fetchFilament(filamentID);
-    }, [])
 
     const allSpools = use(spools);
     const spoolSelectOptions: SelectOptions[] = allSpools.map((spool) => ({
