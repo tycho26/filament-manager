@@ -2,10 +2,11 @@
 
 import { getFilament, setFilamentSpool, setFilamentWeight } from "@/actions/filament";
 import { CheckOutlined, CloseOutlined } from "@ant-design/icons"
-import { Button, ColorPicker, Flex, Form, Input, List, Modal, Segmented, Select } from "antd"
+import { Button, ColorPicker, Flex, Form, FormInstance, Input, List, Modal, Segmented, Select } from "antd"
 import { Dispatch, SetStateAction, use, useEffect, useState } from "react";
 import { filamentsResolved, SelectOptions } from "@/utils/types";
 import { Spool } from "../../generated/prisma/client";
+import { useForm } from "antd/es/form/Form";
 
 type WeightModeType = "Absolute" | "Relative";
 
@@ -18,6 +19,8 @@ export default function FilamentQuickEdit({ modalState, modalSetter, spools, fil
 
     const [filamentData, setFilamentData] = useState<filamentsResolved>();
     const [weightMode, setWeightMode] = useState<WeightModeType>("Absolute");
+
+    const [formStore]:[formStore:FormInstance<FilamentQuickEditFormType>] = useForm();
 
     useEffect(() => {
         async function fetchFilament(id: string) {
@@ -53,7 +56,7 @@ export default function FilamentQuickEdit({ modalState, modalSetter, spools, fil
             const spool = allSpools[allSpools.findIndex(spool => spool.id === form.spool)]
             if(filamentData){
                 if(form.weight){
-                    let trueWeight:number = form.weight - spool.weight;
+                    let trueWeight:number = form.filamentID={selectedFilamentID}weight - spool.weight;
                     if(trueWeight < 0){
                         trueWeight = 0
                     }
@@ -73,6 +76,9 @@ export default function FilamentQuickEdit({ modalState, modalSetter, spools, fil
                 setFilamentWeight(filamentData?.id,newWeight)
             }
         }
+        modalSetter(false);
+        formStore.resetFields();
+
     }
 
     return (
@@ -99,7 +105,7 @@ export default function FilamentQuickEdit({ modalState, modalSetter, spools, fil
                     </List.Item>
                 </List>
             </Flex>
-            <Form style={{ marginTop: '5%' }} onFinish={onSubmit} layout={"vertical"}>
+            <Form form={formStore} style={{ marginTop: '5%' }} onFinish={onSubmit} layout={"vertical"}>
                 <Flex justify="center">
                     <Segmented defaultValue="Absolute" options={["Absolute", "Relative"]} onChange={(mode: WeightModeType) => setWeightMode(mode)} />
                 </Flex>

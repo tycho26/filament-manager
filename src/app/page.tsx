@@ -1,4 +1,5 @@
 // export const dynamic = 'force-dynamic';
+// Probably should make this a client comp as well...
 
 import { getAllFilaments } from "@/actions/filament";
 import { getAllBrands } from "@/actions/brand";

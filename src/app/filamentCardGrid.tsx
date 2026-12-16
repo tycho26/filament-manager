@@ -23,6 +23,7 @@ export default function FilamentCardGrid({filaments, brands, spools, materials}:
     // State used for storing which filament ID is currently being edited or deleted
     const [selectedFilamentID, setSelectedFilamentID] = useState("")
 
+    // Make a reducer for this?
     // State for editModal
     const [filamentEditForm, setFilamentEditForm] = useState(false)
     // State for deleteModal
