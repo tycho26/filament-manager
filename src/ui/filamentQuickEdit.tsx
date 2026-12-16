@@ -56,7 +56,7 @@ export default function FilamentQuickEdit({ modalState, modalSetter, spools, fil
             const spool = allSpools[allSpools.findIndex(spool => spool.id === form.spool)]
             if(filamentData){
                 if(form.weight){
-                    let trueWeight:number = form.filamentID={selectedFilamentID}weight - spool.weight;
+                    let trueWeight:number = form.weight - spool.weight;
                     if(trueWeight < 0){
                         trueWeight = 0
                     }
